@@ -40,7 +40,7 @@
       <h2><span class="num">1</span>輸入句子</h2>
       <label>句子 <small>（一行一句；用空白把詞分開，例如：我 明天 要 去 圖書館 看書）</small></label>
       <textarea id="src" style="min-height:180px"></textarea>
-      <p class="hint">沒有用空白分開的句子，系統會一個字一個字拆開。標點符號（。？！）會自動拿掉，並在答案中保留。</p>
+      <p class="hint">可以直接貼整段課文，系統會依「。？！」自動斷句。沒有用空白分開的句子，系統會一個字一個字拆開（建議先用空白分詞，題目會更適合）。標點符號（。？！）會自動拿掉，並在答案中保留。</p>
       <div class="row">
         <div><label>模式</label><select id="mode"><option value="print">列印學習單</option><option value="play">線上作答（學生點選）</option></select></div>
         <div><label>附加</label><div class="checks" style="margin-top:4px"><label><input type="checkbox" id="key" checked>答案頁</label></div></div>
@@ -63,7 +63,7 @@ $('demo').onclick=()=>{$('src').value=DEMO;gen();};
 const shuffle=a=>{let b;do{b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}}while(a.length>1&&b.join('')===a.join(''));return b;};
 const PUN=/[。？！，、；：,.!?;:]+/g;
 function parse(){
-  return lines($('src').value).map(l=>{
+  return lines($('src').value).flatMap(l=>l.match(/[^。？！?!]+[。？！?!」』]*/g)||[]).map(s=>s.trim()).filter(Boolean).map(l=>{
     const full=l.replace(/\s+/g,'');
     let words=l.replace(PUN,' ').trim().split(/\s+/).filter(Boolean);
     if(words.length===1)words=[...words[0]];

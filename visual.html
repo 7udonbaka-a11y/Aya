@@ -29,7 +29,9 @@
   <div class="grid2">
     <section class="panel">
       <h2><span class="num">1</span>輸入生詞與畫面</h2>
-      <label>生詞清單 <small>（格式：生詞 | 英文意思 | 想要的畫面（選填））</small></label>
+      <label>輸入方式</label>
+      <select id="inmode"><option value="list">生詞清單</option><option value="text">整篇課文／文本（由 AI 挑出適合畫成圖的生詞）</option></select>
+      <label>生詞清單或課文 <small>（清單格式：生詞 | 英文意思 | 想要的畫面（選填）；課文：直接貼上整篇）</small></label>
       <textarea id="words" style="min-height:150px" placeholder="搬家 | to move house | 一個年輕人搬著紙箱走進新公寓&#10;安靜 | quiet | &#10;排隊 | to line up | 捷運站月台上大家排隊等車"></textarea>
       <p class="hint">沒有寫畫面的生詞，系統會依詞義自動產生描述。抽象詞（例如「方便」「希望」）建議自己寫一個具體情境，效果會好很多。</p>
 
@@ -117,6 +119,7 @@ function parse(){
 }
 
 $('gen').onclick=()=>{
+  if($('inmode').value==='text') return genFromText();
   const items=parse();
   if(!items.length){toast('請先輸入至少一個生詞');return;}
   const style=$('style').value, ratio=$('ratio').value, place=$('place').value, people=$('people').value;
@@ -155,6 +158,16 @@ $('gen').onclick=()=>{
     `# 做法\n請先列出每個生詞你打算畫的畫面（一句話），我確認後再一張一張生成。`;
   setOut($('metaOut'),metaText);
 };
+
+function genFromText(){
+  const raw=$('words').value.trim();
+  if(!raw){toast('請先貼上課文或文本');return;}
+  const style=$('style').value, ratio=$('ratio').value, notext=$('notext').checked, video=$('video').checked;
+  $('cards').innerHTML='<div class="out empty">文本模式請看「一次交給 AI」分頁</div>'; allText='';
+  metaText='請幫我為華語課製作生詞示意圖。\n\n# 教學文本\n'+raw+'\n\n# 步驟\n1. 從上面的文本中挑出 6–10 個「適合用圖片表現」的生詞（具體名詞、動作、形容詞優先；抽象詞請設計一個具體生活情境）。\n2. 用表格列出：生詞／英文意思／打算畫的畫面（一句話）。\n3. 我確認後，再一張一張生成圖片'+(video?'，並為每個生詞寫一段 5 秒短影片的生成指令':'')+'。\n\n# 圖片規則\n- 所有圖使用相同畫風：'+$('style').selectedOptions[0].textContent+'（'+style+'）\n- 圖片比例 '+ratio+'；只放一個主要情境，讓學生一眼看懂詞義\n'+($('place').value?'- 場景設定在臺灣的日常生活\n':'')+'- 人物：'+$('people').selectedOptions[0].textContent+'\n'+(notext?'- 圖中絕對不要出現任何文字、中文字、招牌字或字幕（AI 常會寫錯字）\n':'');
+  setOut($('metaOut'),metaText);
+  document.querySelector('.tabs button[data-tab=meta]').click();
+}
 
 $('copyAll').onclick=()=>copyText(tab==='cards'?allText:metaText);
 $('dl').onclick=()=>downloadText('生詞示意圖指令.txt',tab==='cards'?allText:metaText);

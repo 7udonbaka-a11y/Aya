@@ -65,8 +65,10 @@
         <button id="gen">✨ 產生工作單</button>
         <button class="ghost" id="shuffle">🔀 重新隨機分配</button>
       </div>
-      <details style="margin-top:16px">
-        <summary style="cursor:pointer;font-weight:700;font-size:14px">想用 AI 幫你生出資料表？</summary>
+      <details style="margin-top:16px" open>
+        <summary style="cursor:pointer;font-weight:700;font-size:14px">📄 有課文？讓 AI 依課文生出資料表</summary>
+        <label>貼上課文 <small>（選填：AI 會依課文內容設計資料表與句型）</small></label>
+        <textarea id="srcText" style="min-height:80px" oninput="updateAi()"></textarea>
         <div class="out" id="aiPrompt" style="min-height:0;margin-top:8px"></div>
         <button class="small ghost" style="margin-top:8px" onclick="copyText($('aiPrompt').textContent)">📋 複製這段提示詞</button>
       </details>
@@ -144,8 +146,8 @@ $('shuffle').onclick=()=>render(true);
 $('ratio').onchange=()=>render(true);
 
 function updateAi(){
-  const t=$('title').value.trim()||'（主題）';
-  $('aiPrompt').textContent=`請幫我設計一個華語課的 Information Gap 活動資料表，主題是「${t}」。\n- 學生程度：TBCL 第 2 級，使用臺灣正體字與臺灣常用詞\n- 表格 4–5 列、4–5 欄，第一欄是項目名稱\n- 每一格內容要短（2–8 個字），適合學生用問句詢問\n- 請用「|」分隔欄位、一列一行輸出，第一行是欄位名稱，不要加其他說明\n- 最後另外列出 3–4 個學生可以用來詢問的目標句型`;
+  const t=$('title').value.trim()||'（主題）', src=(($('srcText')||{}).value||'').trim();
+  $('aiPrompt').textContent=`請幫我設計一個華語課的 Information Gap 活動資料表，主題是「${t}」。\n- 學生程度：TBCL 第 2 級，使用臺灣正體字與臺灣常用詞\n- 表格 4–5 列、4–5 欄，第一欄是項目名稱\n- 每一格內容要短（2–8 個字），適合學生用問句詢問\n- 請用「|」分隔欄位、一列一行輸出，第一行是欄位名稱，不要加其他說明\n- 最後另外列出 3–4 個學生可以用來詢問的目標句型${src?'\n- 表格內容與句型請根據下面的課文設計，盡量使用課文中的生詞與語法：\n'+src:''}`;
 }
 $('title').oninput=updateAi;
 loadTpl(0);render(true);

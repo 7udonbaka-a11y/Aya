@@ -20,7 +20,17 @@
     <section class="panel">
       <h2><span class="num">1</span>輸入教學資訊</h2>
 
-      <label>生詞清單 <small>（一行一個；可在後面加拼音或英譯，例如：「搬家 bānjiā to move」）</small></label>
+      <div class="row">
+        <div>
+          <label>輸入方式</label>
+          <select id="inmode"><option value="list">生詞清單（一行一個）</option><option value="text">整篇課文／文本（由 AI 挑出生詞）</option></select>
+        </div>
+        <div>
+          <label>要挑出幾個生詞 <small>（文本模式）</small></label>
+          <select id="pickN"><option>5</option><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option></select>
+        </div>
+      </div>
+      <label>生詞清單或課文 <small>（清單：一行一個，可加拼音或英譯，例如「搬家 bānjiā to move」；課文：直接貼上整篇）</small></label>
       <textarea id="words" placeholder="搬家&#10;房租&#10;附近&#10;方便&#10;安靜"></textarea>
 
       <div class="row">
@@ -107,8 +117,10 @@ $('demo').onclick=()=>{
 };
 
 $('gen').onclick=()=>{
-  const words=lines($('words').value);
-  if(!words.length){toast('請先輸入至少一個生詞');return;}
+  const inmode=$('inmode').value, raw=$('words').value.trim(), pickN=$('pickN').value;
+  const isText=inmode==='text';
+  const words=isText?[]:lines(raw);
+  if(isText?!raw:!words.length){toast(isText?'請先貼上課文或文本':'請先輸入至少一個生詞');return;}
   const topic=$('topic').value.trim()||'（未命名主題）';
   const level=$('level').value, l1=$('l1').value, age=$('age').value, phon=$('phon').value, tool=$('tool').value;
   const inc=checkedValues('inc'), extra=checkedValues('extra');
@@ -124,7 +136,8 @@ $('gen').onclick=()=>{
   p+=`# 角色\n你是一位有經驗的華語文教師，熟悉「臺灣華語文能力基準（TBCL）」，擅長為非母語學習者設計清楚、有趣的生詞教學簡報。\n\n`;
   p+=`# 任務\n請為以下生詞製作一份「生詞教學簡報」。\n\n`;
   p+=`# 教學背景\n- 課名／主題：${topic}\n- 學習者程度：TBCL ${level}（${levelDesc(level)}）\n- 學習者：${age}，母語為${l1==='不需要翻譯'?'（不指定）':l1}\n- 標音方式：${phon}\n- 文字：一律使用臺灣正體字（繁體中文），用詞以臺灣華語為準\n\n`;
-  p+=`# 生詞清單（共 ${words.length} 個）\n${words.map((w,i)=>`${i+1}. ${w}`).join('\n')}\n\n`;
+  if(isText) p+=`# 教學文本\n${raw}\n\n# 生詞挑選\n請先從上面的文本中挑出 ${pickN} 個最值得教的生詞（以接近或略高於 TBCL ${level} 的關鍵詞優先，人名、地名等專有名詞除外），用表格列出：生詞／${phon}／詞性／TBCL 等級（不確定請標「待查」）／挑選理由。再依照下列結構，為這些生詞製作簡報，例句盡量取材或改寫自文本。\n\n`;
+  else p+=`# 生詞清單（共 ${words.length} 個）\n${words.map((w,i)=>`${i+1}. ${w}`).join('\n')}\n\n`;
   p+=`# 簡報結構\n`;
   let n=1;
   if(extra.includes('封面頁（課名與本課學習目標）')) p+=`${n++}. 封面頁（課名與本課學習目標）\n`;

@@ -35,8 +35,8 @@
           <input type="text" id="formula" placeholder="例：S + 把 + O + V + 了／到／在…">
         </div>
       </div>
-      <label>課本例句或教學情境 <small>（選填，一行一句）</small></label>
-      <textarea id="examples" style="min-height:80px" placeholder="我把房間打掃乾淨了。"></textarea>
+      <label>課文、例句或教學情境 <small>（可貼整篇課文；「語法點名稱」留空時，由 AI 從課文中找出語法點）</small></label>
+      <textarea id="examples" style="min-height:110px" placeholder="我把房間打掃乾淨了。"></textarea>
 
       <div class="row">
         <div><label>學習者程度（TBCL）</label><select id="level"></select></div>
@@ -127,19 +127,20 @@ const METHOD_FLOW={
 };
 
 $('gen').onclick=()=>{
-  const gp=$('gp').value.trim();
-  if(!gp){toast('請先輸入或選擇一個語法點');return;}
-  const formula=$('formula').value.trim(), ex=lines($('examples').value);
+  const gp0=$('gp').value.trim(), exRaw=$('examples').value.trim();
+  if(!gp0&&!exRaw){toast('請選擇一個語法點，或貼上課文讓 AI 找語法點');return;}
+  const auto=!gp0, gp=gp0||'（由 AI 從課文中選出）';
+  const formula=$('formula').value.trim(), ex=lines(exRaw);
   const level=$('level').value,l1=$('l1').value,method=$('method').value,time=$('time').value;
   const inc=checkedValues('inc');
 
   let p='';
   p+=`# 角色\n你是一位熟悉第二語言習得與「臺灣華語文能力基準（TBCL）」的華語文教師，擅長把語法點講得清楚、好懂，並設計能讓學生開口的練習。\n\n`;
-  p+=`# 任務\n請為語法點「${gp}」設計一份 ${time} 課堂使用的教學簡報。\n\n`;
+  p+=auto?`# 任務\n請先從下方「課文」中找出最適合 TBCL ${level} 學生學習的 1 個核心語法點，說明選擇理由，並另外列出 2 個也可以教的語法點；接著為這個核心語法點設計一份 ${time} 課堂使用的教學簡報，例句盡量取材自課文。\n\n`:`# 任務\n請為語法點「${gp}」設計一份 ${time} 課堂使用的教學簡報。\n\n`;
   p+=`# 教學背景\n- 語法點：${gp}\n`;
   if(formula) p+=`- 結構公式：${formula}\n`;
   p+=`- 學習者程度：TBCL ${level}（${levelDesc(level)}）\n- 學習者母語：${l1}\n- 文字：一律使用臺灣正體字，用詞以臺灣華語為準\n`;
-  if(ex.length) p+=`- 課本例句／情境：\n${ex.map(e=>`  - ${e}`).join('\n')}\n`;
+  if(ex.length) p+=`- ${auto?'課文':'課本例句／情境'}：\n${ex.map(e=>`  - ${e}`).join('\n')}\n`;
   p+=`\n# 教學流程\n${METHOD_FLOW[method]}\n\n`;
   p+=`# 簡報內容（依序）\n${inc.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n`;
   p+=`# 撰寫規範\n`;

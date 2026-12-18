@@ -50,6 +50,10 @@
       <div style="display:flex;align-items:flex-end"><button id="search" style="width:100%">查詢</button></div>
     </div>
     <div id="qres" style="margin-top:16px"></div>
+    <h2 style="margin-top:28px">貼上課文，找出資料庫教材中出現過的詞</h2>
+    <textarea id="txt" placeholder="貼上老師提供的文本或課文"></textarea>
+    <div class="btns"><button id="scan">🔎 掃描課文</button></div>
+    <div id="sres" style="margin-top:12px"></div>
   </section>
 
   <!-- 比對 -->
@@ -144,6 +148,15 @@ function doSearch(){
 }
 $('search').onclick=doSearch;
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+
+$('scan').onclick=()=>{
+  const t=$('txt').value.replace(/\s+/g,'');
+  if(!t){toast('請先貼上課文');return;}
+  const found={};
+  db.forEach(e=>e.words.forEach(w=>{if(w.length>1&&t.includes(w))(found[w]=found[w]||[]).push(e.book+'・'+e.lesson);}));
+  const ws=Object.keys(found).sort((a,b)=>b.length-a.length);
+  $('sres').innerHTML=ws.length?'<p>課文中有 <b>'+ws.length+'</b> 個詞已在資料庫的教材中出現過（單字詞不列入）：</p>'+ws.map(w=>'<div class="book" style="display:block;margin-bottom:8px"><b style="font-size:18px">'+esc(w)+'</b><div class="chips">'+[...new Set(found[w])].map(x=>'<span class="chip a">'+esc(x)+'</span>').join('')+'</div></div>').join('')+'<p class="hint">沒有列出的詞＝學生在這些教材中還沒學過，可優先當作生詞。要確認 TBCL 等級，請把課文貼到國教院「<a href="https://coct.naer.edu.tw/sentedit/" target="_blank" rel="noopener">教材編輯輔助系統</a>」。</p>':'<p class="hint">資料庫中的教材都沒有出現課文裡的詞。</p>';
+};
 
 /* 比對 */
 function fillSelects(){
