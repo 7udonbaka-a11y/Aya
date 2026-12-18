@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教材比對資料庫｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+  .tabs button{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .tabs button.on{background:var(--teal);color:#fff}
+  .pane{display:none}.pane.on{display:block}
+  .books{display:grid;gap:10px}
+  .book{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fcfbf8;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .book b{font-size:15px}.book span{color:var(--muted);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:14px}
+  .chip.a{background:var(--teal-soft);border-color:#b9d8d4}
+  .chip.b{background:var(--red-soft);border-color:#f1c9c0}
+  .chip.both{background:#fff6df;border-color:#ecd38f}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .stat div{background:#fcfbf8;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--teal)}
+  .links a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;text-decoration:none;background:#fff}
+  .links a small{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">工具 04</span>
+    <h1>教材比對資料庫</h1>
+    <p>把常用教材的生詞表存進自己的資料庫，就能隨時查一個詞出現在哪本教材、哪一課，也能比對兩份詞表的異同。生詞的正式等級，請透過下方連結到國家教育研究院 TBCL 系統確認。</p>
+  </div>
+
+  <div class="tabs">
+    <button class="on" data-p="p1">🔍 查詢生詞</button>
+    <button data-p="p2">⚖️ 比對兩份詞表</button>
+    <button data-p="p3">📥 管理我的教材</button>
+    <button data-p="p4">🏛 國教院分級資源</button>
+  </div>
+
+  <!-- 查詢 -->
+  <section class="pane on panel" id="p1" style="margin-bottom:48px">
+    <h2>查詢生詞出現在哪些教材</h2>
+    <div class="row">
+      <div><label>輸入一個或多個詞 <small>（用空白或逗號分隔）</small></label><input type="text" id="q" placeholder="例：房租 方便 捷運"></div>
+      <div style="display:flex;align-items:flex-end"><button id="search" style="width:100%">查詢</button></div>
+    </div>
+    <div id="qres" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 比對 -->
+  <section class="pane panel" id="p2" style="margin-bottom:48px">
+    <h2>比對兩份詞表</h2>
+    <p class="hint" style="margin-top:-6px">可以從資料庫選一課，也可以直接貼上任何詞表（例如自己的課文生詞 vs. 某本教材）。</p>
+    <div class="row">
+      <div>
+        <label>詞表 A</label>
+        <select id="selA"></select>
+        <textarea id="listA" style="margin-top:8px" placeholder="一行一個詞，或用空白／逗號分隔"></textarea>
+      </div>
+      <div>
+        <label>詞表 B</label>
+        <select id="selB"></select>
+        <textarea id="listB" style="margin-top:8px" placeholder="一行一個詞，或用空白／逗號分隔"></textarea>
+      </div>
+    </div>
+    <div class="btns"><button id="cmp">⚖️ 開始比對</button><button class="ghost" id="cmpCopy">📋 複製比對結果</button></div>
+    <div id="cres"></div>
+  </section>
+
+  <!-- 管理 -->
+  <section class="pane panel" id="p3" style="margin-bottom:48px">
+    <h2>新增一課到資料庫</h2>
+    <div class="row">
+      <div><label>教材名稱</label><input type="text" id="bName" placeholder="例：當代中文課程 第一冊"></div>
+      <div><label>課次／單元</label><input type="text" id="bLesson" placeholder="例：第 5 課"></div>
+    </div>
+    <label>生詞 <small>（一行一個，或用空白／逗號分隔）</small></label>
+    <textarea id="bWords"></textarea>
+    <div class="btns">
+      <button id="add">＋ 加入資料庫</button>
+      <button class="ghost" id="exp">⬇ 匯出備份（JSON）</button>
+      <label class="btn ghost" style="margin:0;font-size:15px">⬆ 匯入備份<input type="file" id="imp" accept=".json" hidden></label>
+      <button class="ghost" id="reset">還原範例資料</button>
+    </div>
+    <p class="hint">資料只存在你這台電腦的瀏覽器裡（不會上傳）。換電腦前請先「匯出備份」。</p>
+    <h2 style="margin-top:24px">目前資料庫內容</h2>
+    <div class="books" id="books"></div>
+  </section>
+
+  <!-- 資源 -->
+  <section class="pane panel links" id="p4" style="margin-bottom:48px">
+    <h2>國家教育研究院・臺灣華語文能力基準（TBCL）資源</h2>
+    <p class="hint" style="margin-top:-6px">TBCL 分為 3 等 7 級（基礎：第 1–3 級／進階：第 4–5 級／精熟：第 6–7 級）。華測會的「華語八千詞表」已於 2021 年停止提供，現在 TOCFL 也以國教院公布的標準為依據。</p>
+    <a href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">華語文語料庫與能力基準整合應用系統<small>國教院入口網站：語料庫、分級標準與各種教學系統</small></a>
+    <a href="https://coct.naer.edu.tw/standsys/" target="_blank" rel="noopener">華語文分級標準查詢系統<small>查詢漢字、詞語、語法點的 TBCL 等級</small></a>
+    <a href="https://coct.naer.edu.tw/sentedit/" target="_blank" rel="noopener">教材編輯輔助系統<small>貼上課文，自動標示每個詞語的難度等級，並提供替換詞建議</small></a>
+    <a href="https://coct.naer.edu.tw/download/tech_report/" target="_blank" rel="noopener">國教院字詞表下載<small>TBCL 漢字表、詞語表等技術報告與檔案</small></a>
+    <div class="tip"><b>建議流程：</b>先在「教材編輯輔助系統」貼上課文，找出超過學生程度的詞 → 再到本頁「比對兩份詞表」，確認學生用過的教材是否已經教過這些詞。</div>
+  </section>
+</div>
+
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+
+<script src="common.js"></script>
+<script>
+const KEY='hy_textbook_db_v1';
+/* 範例資料：僅示範功能用，並非任何出版教材的實際內容 */
+const SAMPLE=[
+  {book:'範例教材 A',lesson:'第 1 課 自我介紹',words:['你好','我','你','他','叫','名字','是','哪','國','人','老師','學生']},
+  {book:'範例教材 A',lesson:'第 2 課 我的家',words:['家','爸爸','媽媽','哥哥','姊姊','有','沒有','幾','個','住','在','大']},
+  {book:'範例教材 A',lesson:'第 3 課 去買東西',words:['買','東西','多少','錢','塊','便宜','貴','要','這個','那個','商店','便利商店']},
+  {book:'範例教材 B',lesson:'Unit 1 打招呼',words:['你好','謝謝','不客氣','對不起','沒關係','再見','老師','同學','名字','叫']},
+  {book:'範例教材 B',lesson:'Unit 2 在便利商店',words:['便利商店','買','咖啡','茶','多少','錢','塊','袋子','要','不要','一共']},
+  {book:'範例教材 B',lesson:'Unit 3 租房子',words:['房子','房租','房東','附近','方便','安靜','捷運','站','走路','分鐘','搬家']}
+];
+let db=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d;}catch(e){}return JSON.parse(JSON.stringify(SAMPLE));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}renderBooks();fillSelects();}
+function split(t){return [...new Set((t||'').split(/[\s,，、;；\/]+/).map(s=>s.trim()).filter(Boolean))];}
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+});
+
+/* 查詢 */
+function doSearch(){
+  const qs=split($('q').value); const out=$('qres');
+  if(!qs.length){out.innerHTML='';return;}
+  out.innerHTML=qs.map(w=>{
+    const hits=db.filter(e=>e.words.includes(w));
+    const tbcl=`<a href="https://coct.naer.edu.tw/standsys/" target="_blank" rel="noopener" onclick="copyText('${esc(w)}')">到 TBCL 查等級 ↗</a>`;
+    return `<div class="book" style="display:block;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="font-size:20px">${esc(w)}</b><span>${tbcl}</span></div>
+      ${hits.length?`<div class="chips">${hits.map(h=>`<span class="chip a">${esc(h.book)}・${esc(h.lesson)}</span>`).join('')}</div>`
+                  :`<span>資料庫中的教材都沒有這個詞</span>`}
+    </div>`;}).join('')+`<p class="hint">點「到 TBCL 查等級」時，詞會自動複製，到國教院網站直接貼上即可。</p>`;
+}
+$('search').onclick=doSearch;
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+
+/* 比對 */
+function fillSelects(){
+  ['selA','selB'].forEach(id=>{
+    const s=$(id);const v=s.value;s.innerHTML='<option value="">— 從資料庫選擇（或直接在下方貼上）—</option>';
+    const groups={};db.forEach((e,i)=>{(groups[e.book]=groups[e.book]||[]).push(i);});
+    Object.entries(groups).forEach(([book,idx])=>{
+      const og=document.createElement('optgroup');og.label=book;
+      const all=document.createElement('option');all.value='book:'+book;all.textContent=`${book}（全部）`;og.appendChild(all);
+      idx.forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=db[i].lesson;og.appendChild(o);});
+      s.appendChild(og);
+    });
+    s.value=v;
+  });
+}
+function pick(sel,ta){
+  const v=$(sel).value;if(v==='')return;
+  const w=v.startsWith('book:')?[...new Set(db.filter(e=>e.book===v.slice(5)).flatMap(e=>e.words))]:db[v].words;
+  $(ta).value=w.join('\n');
+}
+$('selA').onchange=()=>pick('selA','listA');
+$('selB').onchange=()=>pick('selB','listB');
+let cmpText='';
+$('cmp').onclick=()=>{
+  const A=split($('listA').value),B=split($('listB').value);
+  if(!A.length||!B.length){toast('兩份詞表都需要有內容');return;}
+  const both=A.filter(w=>B.includes(w)),onlyA=A.filter(w=>!B.includes(w)),onlyB=B.filter(w=>!A.includes(w));
+  const rate=Math.round(both.length/A.length*100);
+  const chips=(arr,c)=>arr.length?`<div class="chips">${arr.map(w=>`<span class="chip ${c}">${esc(w)}</span>`).join('')}</div>`:'<span class="hint">（無）</span>';
+  $('cres').innerHTML=`<div class="stat"><div><b>${both.length}</b>共同詞</div><div><b>${onlyA.length}</b>只在 A</div><div><b>${onlyB.length}</b>只在 B</div></div>
+    <p>詞表 A 中有 <b>${rate}%</b> 的詞也出現在詞表 B。</p>
+    <label>🟡 兩份都有</label>${chips(both,'both')}
+    <label>🟢 只在 A</label>${chips(onlyA,'a')}
+    <label>🔴 只在 B</label>${chips(onlyB,'b')}`;
+  cmpText=`【比對結果】A 共 ${A.length} 詞，B 共 ${B.length} 詞，重疊率 ${rate}%\n兩份都有：${both.join('、')||'無'}\n只在 A：${onlyA.join('、')||'無'}\n只在 B：${onlyB.join('、')||'無'}`;
+};
+$('cmpCopy').onclick=()=>copyText(cmpText);
+
+/* 管理 */
+function renderBooks(){
+  $('books').innerHTML=db.length?db.map((e,i)=>`<div class="book"><div><b>${esc(e.book)}</b> ・ ${esc(e.lesson)}<br><span>${e.words.length} 詞：${esc(e.words.slice(0,12).join('、'))}${e.words.length>12?'…':''}</span></div><button class="small ghost" data-del="${i}">刪除</button></div>`).join(''):'<p class="hint">資料庫是空的。</p>';
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirmDel(b.dataset.del)){db.splice(+b.dataset.del,1);save();}});
+}
+function confirmDel(i){return window.confirm(`確定要刪除「${db[i].book}・${db[i].lesson}」嗎？`);}
+$('add').onclick=()=>{
+  const book=$('bName').value.trim(),lesson=$('bLesson').value.trim(),words=split($('bWords').value);
+  if(!book||!lesson||!words.length){toast('請填寫教材名稱、課次與生詞');return;}
+  const ex=db.find(e=>e.book===book&&e.lesson===lesson);
+  if(ex)ex.words=[...new Set([...ex.words,...words])];else db.push({book,lesson,words});
+  save();$('bWords').value='';$('bLesson').value='';toast('已加入資料庫 ✓');
+};
+$('exp').onclick=()=>downloadText('教材比對資料庫備份.json',JSON.stringify(db,null,2));
+$('imp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;db=d.filter(x=>x&&x.book&&x.lesson&&Array.isArray(x.words));save();toast('匯入成功 ✓');}catch(err){toast('檔案格式不正確');}};
+  r.readAsText(f);e.target.value='';
+};
+$('reset').onclick=()=>{if(window.confirm('要用範例資料取代目前的資料庫嗎？')){db=JSON.parse(JSON.stringify(SAMPLE));save();}};
+
+renderBooks();fillSelects();
+</script>
+</body>
+</html>

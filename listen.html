@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生詞聽寫與聽辨練習器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .stage{text-align:center;padding:20px 10px}
+  .big{font-size:56px;font-family:"Noto Serif TC",serif;font-weight:900;min-height:84px;letter-spacing:.05em}
+  .sub{color:var(--muted);min-height:26px}
+  .playbtn{width:96px;height:96px;border-radius:50%;font-size:36px;justify-content:center;margin:10px auto}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .opts button{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:24px;padding:14px}
+  .opts button.ok{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .opts button.ng{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  .bar{height:8px;background:var(--teal-soft);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+  .bar i{display:block;height:100%;background:var(--teal);width:0;transition:.3s}
+  .warn{background:var(--red-soft);color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;display:none;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">自創工具 C</span>
+    <h1>生詞聽寫與聽辨練習器</h1>
+    <p><b>痛點：</b>學生回家複習生詞時沒有人唸給他聽，老師也很難為每一課錄音。貼上生詞，系統用瀏覽器內建的華語語音朗讀，提供「聽音選詞」「聽寫」「跟讀」三種模式，學生用手機就能自己練習。老師也可以把設定好的練習網址直接傳給學生。</p>
+  </div>
+  <div class="grid2">
+    <section class="panel form">
+      <h2><span class="num">1</span>設定練習</h2>
+      <label>生詞 <small>（一行一個；可加拼音或意思，例如「搬家 bānjiā to move」）</small></label>
+      <textarea id="words" placeholder="搬家&#10;房租&#10;附近&#10;方便&#10;安靜&#10;房東"></textarea>
+      <div class="row">
+        <div><label>模式</label><select id="mode"><option value="choose">聽音選詞</option><option value="dict">聽寫（打字作答）</option><option value="shadow">跟讀（看字聽音）</option></select></div>
+        <div><label>語速</label><select id="rate"><option value="0.6">很慢</option><option value="0.8" selected>慢</option><option value="1">正常</option></select></div>
+      </div>
+      <label>語音</label>
+      <select id="voice"></select>
+      <div class="warn" id="warn">這個瀏覽器找不到華語語音。請改用 Chrome、Edge 或 Safari（iPhone／Mac 內建華語語音）。</div>
+      <div class="btns">
+        <button id="start">▶ 開始練習</button>
+        <button class="ghost" id="share">🔗 複製練習連結給學生</button>
+      </div>
+      <p class="hint">練習連結會把生詞放在網址裡，學生打開就能直接練習，不需要登入。</p>
+    </section>
+    <section class="panel">
+      <h2><span class="num">2</span>練習</h2>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="stage" id="stage"><div class="sub">輸入生詞後，按「開始練習」</div></div>
+    </section>
+  </div>
+</div>
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+<script src="common.js"></script>
+<script>
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  voices=synth.getVoices().filter(v=>/^zh|cmn/i.test(v.lang));
+  voices.sort((a,b)=>(/TW/i.test(b.lang)-/TW/i.test(a.lang)));
+  $('voice').innerHTML=voices.map((v,i)=>`<option value="${i}">${esc(v.name)}（${esc(v.lang)}）</option>`).join('')||'<option>（找不到華語語音）</option>';
+  $('warn').style.display=voices.length?'none':'block';
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;}else $('warn').style.display='block';
+function say(t){
+  if(!synth)return;synth.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=+$('rate').value;
+  const v=voices[+$('voice').value];if(v)u.voice=v;synth.speak(u);
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function parse(){return lines($('words').value).map(l=>{const m=l.match(/^(\S+)\s*(.*)$/);return {w:m[1],note:m[2]||''};});}
+
+let Q=[],idx=0,score=0,mode='choose',all=[];
+$('start').onclick=()=>{
+  all=parse();if(all.length<2){toast('請至少輸入兩個生詞');return;}
+  mode=$('mode').value;Q=shuffle(all);idx=0;score=0;show();
+};
+function show(){
+  $('prog').style.width=(idx/Q.length*100)+'%';
+  const st=$('stage');
+  if(idx>=Q.length){
+    st.innerHTML=mode==='shadow'?`<div class="big">🎉</div><p>跟讀完成！共 ${Q.length} 個生詞。</p><button onclick="$('start').click()">再練一次</button>`
+      :`<div class="big">${score} / ${Q.length}</div><p>${score===Q.length?'全部答對，太棒了！':'再練一次會更好！'}</p><button onclick="$('start').click()">再練一次</button>`;
+    return;
+  }
+  const q=Q[idx];
+  if(mode==='shadow'){
+    st.innerHTML=`<div class="big">${esc(q.w)}</div><div class="sub">${esc(q.note)}</div>
+      <button class="playbtn" id="pl">🔊</button><p class="hint">聽完之後大聲跟著唸兩次</p><button class="ghost" id="nx">下一個 →</button>`;
+    $('nx').onclick=()=>{idx++;show();};
+  }else if(mode==='choose'){
+    const opts=shuffle([q,...shuffle(all.filter(x=>x.w!==q.w)).slice(0,3)]);
+    st.innerHTML=`<button class="playbtn" id="pl">🔊</button><div class="sub">聽聽看，是哪一個詞？</div>
+      <div class="opts">${opts.map(o=>`<button data-w="${esc(o.w)}">${esc(o.w)}</button>`).join('')}</div>`;
+    st.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.w===q.w;if(ok)score++;
+      st.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.w===q.w)x.classList.add('ok');});
+      if(!ok)b.classList.add('ng');
+      setTimeout(()=>{idx++;show();},ok?700:1500);
+    });
+  }else{
+    st.innerHTML=`<button class="playbtn" id="pl">🔊</button><div class="sub">聽寫：把聽到的詞打出來</div>
+      <input type="text" id="in" style="font-size:24px;text-align:center;max-width:320px;margin:10px auto;display:block" autocomplete="off">
+      <button id="chk">確認</button><div class="sub" id="fb" style="margin-top:10px"></div>`;
+    const go=()=>{const v=$('in').value.trim();if(!v)return;const ok=v===q.w;if(ok)score++;
+      $('fb').innerHTML=ok?'<b style="color:var(--teal)">✓ 正確！</b>':`<b style="color:var(--red)">✗ 正確答案是「${esc(q.w)}」</b>`;
+      $('chk').disabled=true;setTimeout(()=>{idx++;show();},ok?800:1800);};
+    $('chk').onclick=go;$('in').onkeydown=e=>{if(e.key==='Enter')go();};
+    setTimeout(()=>$('in').focus(),50);
+  }
+  $('pl').onclick=()=>say(q.w);
+  setTimeout(()=>say(q.w),300);
+}
+
+/* 分享連結：把生詞與模式放進網址 */
+$('share').onclick=()=>{
+  if(!lines($('words').value).length){toast('請先輸入生詞');return;}
+  const u=new URL(location.href);u.search='';
+  u.searchParams.set('w',lines($('words').value).join('\n'));u.searchParams.set('m',$('mode').value);
+  copyText(u.toString());
+};
+const P=new URLSearchParams(location.search);
+if(P.get('w')){$('words').value=P.get('w');if(P.get('m'))$('mode').value=P.get('m');
+  $('stage').innerHTML='<div class="sub">老師已經準備好生詞了</div><button class="playbtn" onclick="$(\'start\').click()">▶</button><p class="hint">按下開始（會播放聲音）</p>';}
+</script>
+</body>
+</html>

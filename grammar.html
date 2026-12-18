@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>語法點簡報製作提示詞生成器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">工具 02</span>
+    <h1>語法點簡報製作提示詞生成器</h1>
+    <p>輸入要教的語法點，選擇教學法與學生背景，系統會產出一段提示詞，讓 AI 依照「情境導入 → 結構 → 例句 → 偏誤 → 練習」的邏輯製作語法簡報。</p>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2><span class="num">1</span>輸入語法點資訊</h2>
+
+      <label>常用語法點快速選擇 <small>（也可以直接在下方輸入）</small></label>
+      <select id="preset">
+        <option value="">— 選擇常見語法點 —</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>語法點名稱</label>
+          <input type="text" id="gp" placeholder="例：「把」字句">
+        </div>
+        <div>
+          <label>結構公式 <small>（可留空，由 AI 整理）</small></label>
+          <input type="text" id="formula" placeholder="例：S + 把 + O + V + 了／到／在…">
+        </div>
+      </div>
+      <label>課本例句或教學情境 <small>（選填，一行一句）</small></label>
+      <textarea id="examples" style="min-height:80px" placeholder="我把房間打掃乾淨了。"></textarea>
+
+      <div class="row">
+        <div><label>學習者程度（TBCL）</label><select id="level"></select></div>
+        <div>
+          <label>學習者母語</label>
+          <select id="l1"><option>英語</option><option>日語</option><option>韓語</option><option>越南語</option><option>印尼語</option><option>泰語</option><option>西班牙語</option><option>多國混合班</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>教學法</label>
+          <select id="method">
+            <option value="PPP">PPP（呈現 → 練習 → 產出）</option>
+            <option value="TBLT">任務型教學（TBLT）</option>
+            <option value="歸納">歸納法（先看例句，讓學生自己發現規則）</option>
+            <option value="演繹">演繹法（先講規則，再給例句練習）</option>
+          </select>
+        </div>
+        <div>
+          <label>課堂時間</label>
+          <select id="time"><option>20 分鐘</option><option selected>30 分鐘</option><option>50 分鐘</option></select>
+        </div>
+      </div>
+
+      <label>簡報要包含</label>
+      <div class="checks">
+        <label><input type="checkbox" name="inc" value="情境導入（用一個生活情境或圖片引出語法點）" checked>情境導入</label>
+        <label><input type="checkbox" name="inc" value="結構公式（用顏色區分各成分）" checked>結構公式</label>
+        <label><input type="checkbox" name="inc" value="例句（由易到難 4–6 句）" checked>例句</label>
+        <label><input type="checkbox" name="inc" value="否定句與疑問句的形式" checked>否定／疑問</label>
+        <label><input type="checkbox" name="inc" value="常見偏誤（錯句 → 正確句，並簡短說明原因）" checked>常見偏誤</label>
+        <label><input type="checkbox" name="inc" value="與學生母語的對比提醒" checked>母語對比</label>
+        <label><input type="checkbox" name="inc" value="與相近語法的比較">相近語法比較</label>
+        <label><input type="checkbox" name="inc" value="課堂練習（替換、重組、看圖說話各一組）" checked>課堂練習</label>
+        <label><input type="checkbox" name="inc" value="溝通活動（兩人一組的口語任務）" checked>溝通活動</label>
+        <label><input type="checkbox" name="inc" value="小結與回家作業">小結／作業</label>
+      </div>
+
+      <div class="btns">
+        <button id="gen">✨ 產生提示詞</button>
+      </div>
+    </section>
+
+    <section class="panel sticky">
+      <h2><span class="num">2</span>產出的提示詞</h2>
+      <div class="out empty" id="out">選好語法點後，按「產生提示詞」</div>
+      <div class="btns">
+        <button id="copy">📋 複製</button>
+        <button class="ghost" id="dl">⬇ 下載 .txt</button>
+      </div>
+      <div class="tip"><b>小提醒：</b>語法點的等級可以在國教院「<a href="https://coct.naer.edu.tw/standsys/" target="_blank" rel="noopener">華語文分級標準查詢系統</a>」確認。AI 產出的「常見偏誤」請再對照自己的教學經驗檢查。</div>
+    </section>
+  </div>
+</div>
+
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+
+<script src="common.js"></script>
+<script>
+fillLevels($('level'),2);
+
+const PRESETS=[
+  ['「把」字句','S + 把 + O + V + 其他成分（了／到／在／結果補語）'],
+  ['「被」字句','S（受事者）+ 被 +（施事者）+ V + 其他成分'],
+  ['「了」（完成）','S + V + 了 + （數量）O'],
+  ['「過」（經驗）','S + V + 過 + O'],
+  ['「在」（進行）','S + 在 + V + O'],
+  ['「是…的」（強調）','S + 是 + 時間／地點／方式 + V + 的'],
+  ['比較句「比」','A + 比 + B + Adj（+ 一點／多了）'],
+  ['「越來越…」','S + 越來越 + Adj／V'],
+  ['「一…就…」','S + 一 + V1，就 + V2'],
+  ['「雖然…但是…」','雖然 + 子句1，但是 + 子句2'],
+  ['「因為…所以…」','因為 + 原因，所以 + 結果'],
+  ['結果補語','V + 完／好／到／懂／錯…'],
+  ['趨向補語','V + 來／去；V + 上／下／進／出／回／過／起 + 來／去'],
+  ['可能補語','V + 得／不 + 結果補語／趨向補語'],
+  ['程度補語「得」','S + V + 得 + Adj'],
+  ['「連…都／也…」','連 + N + 都／也 + V']
+];
+PRESETS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p[0];$('preset').appendChild(o);});
+$('preset').onchange=e=>{const p=PRESETS[e.target.value];if(!p)return;$('gp').value=p[0];$('formula').value=p[1];};
+
+const METHOD_FLOW={
+  PPP:'依照 PPP 教學流程安排：Presentation（呈現語法與例句）→ Practice（控制性練習）→ Production（自由產出的溝通活動）。',
+  TBLT:'依照任務型教學安排：前任務（說明任務、提供必要語言）→ 任務執行（兩人或小組完成真實任務）→ 語言聚焦（回頭整理任務中用到的語法點與偏誤）。',
+  '歸納':'採用歸納法：先呈現 4–6 個情境例句，用引導問題讓學生自己發現規則，最後才出現結構公式。',
+  '演繹':'採用演繹法：先清楚說明規則與結構公式，再給大量例句與由控制到自由的練習。'
+};
+
+$('gen').onclick=()=>{
+  const gp=$('gp').value.trim();
+  if(!gp){toast('請先輸入或選擇一個語法點');return;}
+  const formula=$('formula').value.trim(), ex=lines($('examples').value);
+  const level=$('level').value,l1=$('l1').value,method=$('method').value,time=$('time').value;
+  const inc=checkedValues('inc');
+
+  let p='';
+  p+=`# 角色\n你是一位熟悉第二語言習得與「臺灣華語文能力基準（TBCL）」的華語文教師，擅長把語法點講得清楚、好懂，並設計能讓學生開口的練習。\n\n`;
+  p+=`# 任務\n請為語法點「${gp}」設計一份 ${time} 課堂使用的教學簡報。\n\n`;
+  p+=`# 教學背景\n- 語法點：${gp}\n`;
+  if(formula) p+=`- 結構公式：${formula}\n`;
+  p+=`- 學習者程度：TBCL ${level}（${levelDesc(level)}）\n- 學習者母語：${l1}\n- 文字：一律使用臺灣正體字，用詞以臺灣華語為準\n`;
+  if(ex.length) p+=`- 課本例句／情境：\n${ex.map(e=>`  - ${e}`).join('\n')}\n`;
+  p+=`\n# 教學流程\n${METHOD_FLOW[method]}\n\n`;
+  p+=`# 簡報內容（依序）\n${inc.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\n`;
+  p+=`# 撰寫規範\n`;
+  p+=`- 例句的詞彙不可超過 TBCL ${level}，句子長度適中，並放在學生熟悉的臺灣生活情境中。\n`;
+  p+=`- 說明文字用簡單的中文，必要時在括號附上${l1==='多國混合班'?'英語':l1}翻譯；避免使用學生看不懂的語法術語。\n`;
+  if(inc.some(x=>x.startsWith('常見偏誤'))) p+=`- 常見偏誤請以「❌ 錯誤句 → ✅ 正確句」呈現，偏誤要是${l1==='多國混合班'?'華語學習者':l1+'母語者'}真的常犯的錯。\n`;
+  if(inc.some(x=>x.startsWith('與學生母語'))) p+=`- 母語對比請具體指出${l1==='多國混合班'?'學生母語（以英語為例）':l1}與華語在這個語法點上的差異。\n`;
+  p+=`- 每個練習都要附上參考答案（放在最後的「教師用頁面」）。\n`;
+  p+=`- 每張投影片只放一個重點，並標註建議的教學時間，總時間約 ${time}。\n\n`;
+  p+=`# 輸出方式\n請先輸出投影片大綱（每張的標題、內容、建議時間），我確認後再請你製作成簡報。`;
+
+  setOut($('out'),p);
+};
+$('copy').onclick=()=>copyText(outText($('out')));
+$('dl').onclick=()=>downloadText(`語法點簡報提示詞_${$('gp').value.trim()||'未命名'}.txt`,outText($('out')));
+</script>
+</body>
+</html>

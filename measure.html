@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量詞搭配練習單生成器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .mw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .mw label{margin:0;font-weight:500;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px}
+  .mw label b{font-size:18px;margin-right:4px}
+  .mw small{display:block;color:var(--muted);font-size:12px}
+  .ws{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:16px}
+  .ws h3{font-family:"Noto Serif TC",serif;margin:0 0 6px}
+  .ws ol{padding-left:22px;margin:8px 0}.ws li{margin:8px 0;font-size:17px}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+  .bank span{border:1px solid var(--teal);color:var(--teal);border-radius:8px;padding:2px 12px;font-size:17px}
+  .ul{display:inline-block;min-width:46px;border-bottom:1.5px solid var(--ink);text-align:center}
+  .namebox{float:right;font-size:13px;color:var(--muted)}
+  @media print{
+    .topbar,.pagehead,.panel.form,footer,.noprint,.toast{display:none!important}
+    body{background:#fff}.grid2{display:block}.panel{border:none;box-shadow:none;padding:0}
+    .ws{border:1px solid #999;page-break-after:always;break-after:page}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">自創工具 A</span>
+    <h1>量詞搭配練習單生成器</h1>
+    <p><b>痛點：</b>多數學習者的母語沒有量詞系統，常常什麼都用「個」。老師每次都要自己想名詞、出題、排版。這個工具內建常用量詞與名詞搭配，勾選要練習的量詞，就能立刻產出「選詞填空」「配對」「看量詞想名詞」三種練習與答案。</p>
+  </div>
+  <div class="grid2">
+    <section class="panel form">
+      <h2><span class="num">1</span>選擇要練習的量詞</h2>
+      <div class="btns" style="margin:0 0 10px"><button class="small ghost" id="lvl1">基礎常用</button><button class="small ghost" id="all">全選</button><button class="small ghost" id="none">清除</button></div>
+      <div class="mw" id="mw"></div>
+      <div class="row">
+        <div><label>題數</label><select id="n"><option>8</option><option selected>10</option><option>12</option><option>15</option></select></div>
+        <div><label>題型</label>
+          <select id="type"><option value="fill">選詞填空（一＿＿書）</option><option value="sent">句子填空</option><option value="match">量詞配對</option><option value="think">看量詞，寫出名詞</option></select>
+        </div>
+      </div>
+      <label>附加</label>
+      <div class="checks"><label><input type="checkbox" id="py">名詞加註拼音</label><label><input type="checkbox" id="key" checked>答案頁</label></div>
+      <div class="btns"><button id="gen">✨ 產生練習單</button></div>
+      <div class="tip"><b>小提醒：</b>部分名詞可搭配不只一個量詞（例如「一條魚／一隻魚」）。題目只會出搭配明確的組合，答案頁會列出其他可接受的說法。</div>
+    </section>
+    <section class="panel">
+      <h2 class="noprint"><span class="num">2</span>練習單預覽</h2>
+      <div class="btns noprint" style="margin:0 0 14px"><button class="accent" onclick="window.print()">🖨 列印／存成 PDF</button><button class="ghost" id="regen">🔀 換一組題目</button></div>
+      <div id="out"><div class="out empty">勾選量詞後，按「產生練習單」</div></div>
+    </section>
+  </div>
+</div>
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+<script src="common.js"></script>
+<script>
+/* m:量詞  use:用法  nouns:[名詞, 拼音, 其他可接受量詞]  basic:基礎常用 */
+const MW=[
+ {m:'本',use:'書本類',basic:1,nouns:[['書','shū'],['雜誌','zázhì'],['字典','zìdiǎn'],['小說','xiǎoshuō'],['筆記本','bǐjìběn']]},
+ {m:'張',use:'平面的東西',basic:1,nouns:[['紙','zhǐ'],['桌子','zhuōzi'],['床','chuáng'],['照片','zhàopiàn'],['票','piào'],['地圖','dìtú']]},
+ {m:'杯',use:'用杯子裝的',basic:1,nouns:[['咖啡','kāfēi'],['茶','chá'],['水','shuǐ','瓶'],['果汁','guǒzhī','瓶'],['珍珠奶茶','zhēnzhū nǎichá']]},
+ {m:'件',use:'衣服、事情',basic:1,nouns:[['衣服','yīfú'],['外套','wàitào'],['襯衫','chènshān'],['事','shì'],['禮物','lǐwù','個、份']]},
+ {m:'條',use:'細長的東西',basic:1,nouns:[['路','lù'],['河','hé'],['褲子','kùzi'],['裙子','qúnzi'],['魚','yú','隻'],['毛巾','máojīn']]},
+ {m:'隻',use:'動物（大部分）',basic:1,nouns:[['貓','māo'],['狗','gǒu','條'],['鳥','niǎo'],['雞','jī'],['手','shǒu'],['老虎','lǎohǔ']]},
+ {m:'輛',use:'車子',basic:0,nouns:[['車','chē','台'],['腳踏車','jiǎotàchē','台'],['公車','gōngchē','台'],['計程車','jìchéngchē','台'],['摩托車','mótuōchē','台']]},
+ {m:'台',use:'機器、電器',basic:1,nouns:[['電腦','diànnǎo'],['電視','diànshì'],['冷氣','lěngqì'],['洗衣機','xǐyījī'],['冰箱','bīngxiāng']]},
+ {m:'雙',use:'成對的東西',basic:1,nouns:[['鞋子','xiézi'],['襪子','wàzi'],['筷子','kuàizi'],['手套','shǒutào']]},
+ {m:'家',use:'商店、公司',basic:0,nouns:[['餐廳','cāntīng','間'],['公司','gōngsī','間'],['書店','shūdiàn','間'],['銀行','yínháng'],['醫院','yīyuàn','間']]},
+ {m:'位',use:'人（禮貌）',basic:1,nouns:[['老師','lǎoshī','個'],['客人','kèrén','個'],['先生','xiānshēng'],['醫生','yīshēng','個']]},
+ {m:'把',use:'有把手的東西',basic:0,nouns:[['傘','sǎn'],['椅子','yǐzi','張'],['刀','dāo'],['鑰匙','yàoshi'],['剪刀','jiǎndāo']]},
+ {m:'支',use:'筆、細長硬物',basic:0,nouns:[['筆','bǐ'],['鉛筆','qiānbǐ'],['手機','shǒujī','台'],['牙刷','yáshuā']]},
+ {m:'間',use:'房間、店',basic:0,nouns:[['房間','fángjiān'],['教室','jiàoshì'],['廁所','cèsuǒ'],['咖啡店','kāfēidiàn','家']]},
+ {m:'碗',use:'用碗裝的',basic:1,nouns:[['飯','fàn'],['湯','tāng'],['牛肉麵','niúròumiàn'],['豆花','dòuhuā']]},
+ {m:'瓶',use:'用瓶子裝的',basic:1,nouns:[['水','shuǐ','杯'],['啤酒','píjiǔ','杯'],['可樂','kělè','杯'],['醬油','jiàngyóu']]},
+ {m:'份',use:'一人份、文件',basic:0,nouns:[['報紙','bàozhǐ'],['工作','gōngzuò'],['早餐','zǎocān'],['資料','zīliào']]},
+ {m:'頂',use:'帽子',basic:0,nouns:[['帽子','màozi']]},
+ {m:'座',use:'高大的建築、山',basic:0,nouns:[['山','shān'],['橋','qiáo'],['城市','chéngshì'],['廟','miào','間']]},
+ {m:'顆',use:'小而圓的東西',basic:0,nouns:[['蘋果','píngguǒ','個'],['星星','xīngxing'],['蛋','dàn'],['牙齒','yáchǐ']]},
+ {m:'封',use:'信件',basic:0,nouns:[['信','xìn'],['電子郵件','diànzǐ yóujiàn']]},
+ {m:'部',use:'電影、作品',basic:0,nouns:[['電影','diànyǐng'],['電視劇','diànshìjù'],['小說','xiǎoshuō','本']]}
+];
+/* 移除與本身量詞重複的名詞（題目只出搭配明確的組合） */
+const box=$('mw');
+MW.forEach((x,i)=>{box.insertAdjacentHTML('beforeend',`<label><input type="checkbox" name="mw" value="${i}" ${x.basic?'checked':''}> <b>${x.m}</b>${x.use}<small>${x.nouns.slice(0,3).map(n=>n[0]).join('、')}…</small></label>`);});
+const setAll=f=>document.querySelectorAll('input[name=mw]').forEach((c,i)=>c.checked=f(i));
+$('lvl1').onclick=()=>setAll(i=>!!MW[i].basic);$('all').onclick=()=>setAll(()=>true);$('none').onclick=()=>setAll(()=>false);
+
+const SENT=[
+  n=>`你看，那＿＿${n}！`, n=>`這裡有一＿＿${n}。`, n=>`我看到兩＿＿${n}。`, n=>`這＿＿${n}怎麼樣？`
+];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const nums=['一','兩','三','四','五'];
+
+function gen(){
+  const sel=checkedValues('mw').map(i=>MW[i]);
+  if(sel.length<2){toast('請至少勾選兩個量詞');return;}
+  const N=+$('n').value,type=$('type').value,py=$('py').checked;
+  /* 平均從每個量詞抽題 */
+  let pool=[];sel.forEach(x=>shuffle(x.nouns).forEach((n,k)=>pool.push({m:x.m,n:n[0],p:n[1],alt:n[2]||'',k})));
+  pool=pool.sort((a,b)=>a.k-b.k||Math.random()-.5);
+  const seen=new Set();const items=[];
+  for(const it of pool){if(items.length>=N)break;if(seen.has(it.n))continue;seen.add(it.n);items.push(it);}
+  const Q=shuffle(items);
+  const nw=it=>py?`${it.n}<small style="color:var(--muted)">（${it.p}）</small>`:it.n;
+  const bank=[...new Set(Q.map(q=>q.m))];
+  let body='',title='',inst='';
+  if(type==='fill'){title='量詞填空';inst='從框框裡選出正確的量詞，寫在空格裡。';
+    body=`<div class="bank">${shuffle(bank).map(m=>`<span>${m}</span>`).join('')}</div><ol>${Q.map((q,i)=>`<li>${nums[i%5]} <span class="ul"></span> ${nw(q)}</li>`).join('')}</ol>`;}
+  if(type==='sent'){title='句子填空';inst='在句子的空格裡寫上正確的量詞。';
+    body=`<div class="bank">${shuffle(bank).map(m=>`<span>${m}</span>`).join('')}</div><ol>${Q.map(q=>`<li>${SENT[Math.floor(Math.random()*SENT.length)](nw(q)).replace('＿＿','<span class="ul"></span>')}</li>`).join('')}</ol>`;}
+  if(type==='match'){title='量詞配對';inst='把左邊的名詞和右邊的量詞連起來。';
+    const right=shuffle(bank);
+    body=`<table style="max-width:420px"><tr><th>名詞</th><th></th><th>量詞</th></tr>${Q.map((q,i)=>`<tr><td>(${i+1}) ${nw(q)}</td><td style="width:90px"></td><td>${right[i]?`(${String.fromCharCode(65+i)}) ${right[i]}`:''}</td></tr>`).join('')}</table><p class="hint">（一個量詞可以用很多次）</p>`;}
+  if(type==='think'){title='看量詞，寫名詞';inst='每個量詞寫出兩個可以搭配的名詞。';
+    body=`<ol>${shuffle(bank).map(m=>`<li>一 <b>${m}</b>：<span class="ul" style="min-width:110px"></span>、<span class="ul" style="min-width:110px"></span></li>`).join('')}</ol>`;}
+
+  let html=`<div class="ws"><span class="namebox">姓名：＿＿＿＿＿＿</span><h3>${title}</h3><p class="hint">${inst}</p>${body}</div>`;
+  if($('key').checked){
+    const key=type==='think'
+      ? bank.map(m=>{const x=MW.find(y=>y.m===m);return `<li>一${m}：${x.nouns.map(n=>n[0]).join('、')}</li>`;}).join('')
+      : Q.map((q,i)=>`<li>${type==='match'?`(${i+1}) ${q.n} → ${q.m}`:`${q.m}（${q.n}）`}${q.alt?`<small style="color:var(--muted)">　也可以說：${q.alt}</small>`:''}</li>`).join('');
+    html+=`<div class="ws"><h3>答案頁</h3><ol>${key}</ol></div>`;
+  }
+  $('out').innerHTML=html;
+}
+$('gen').onclick=gen;$('regen').onclick=gen;
+gen();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>華語備課百寶箱｜AI 輔助華語備課系統</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .hero{background:linear-gradient(135deg,#145c5a 0%,#0f4644 100%);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+  .hero::after{content:"課";position:absolute;right:-20px;top:-60px;font-family:"Noto Serif TC",serif;font-size:300px;font-weight:900;color:rgba(255,255,255,.05);line-height:1}
+  .hero h1{font-family:"Noto Serif TC",serif;font-size:42px;margin:0 0 10px;letter-spacing:.06em}
+  .hero h1 span{color:var(--gold)}
+  .hero p{max-width:640px;color:#d6ebe8;margin:0;font-size:17px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .flow span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:4px 12px;border-radius:99px;font-size:14px}
+  .section-title{font-family:"Noto Serif TC",serif;font-size:22px;margin:44px 0 6px}
+  .section-sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .15s, box-shadow .15s;position:relative}
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(20,92,90,.14)}
+  .card .no{font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900;color:var(--teal-soft);position:absolute;right:18px;top:10px}
+  .card .ico{font-size:28px}
+  .card h3{margin:8px 0 6px;font-size:18px}
+  .card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;flex:1}
+  .card .go{color:var(--teal);font-weight:700;font-size:14px}
+  .card .pain{font-size:13px;background:var(--red-soft);color:var(--red);border-radius:8px;padding:6px 10px;margin-bottom:12px}
+  .card.soon{border-style:dashed;background:#fdfcf9}
+  .card.soon .go{color:var(--muted)}
+  .how{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:50px}
+  .how div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14.5px}
+  .how b{display:block;color:var(--teal);margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>華語備課<span>百寶箱</span></h1>
+    <p>從生詞、語法到課堂活動，一站完成華語課的備課工作。輸入教學內容，系統即產出可直接貼給 AI 使用的提示詞、圖像指令與可列印的工作單，讓老師把時間留給學生。</p>
+    <div class="flow"><span>① 選生詞・語法</span><span>② 查分級・比教材</span><span>③ 做簡報・做圖</span><span>④ 設計課堂活動</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">基礎備課工具</h2>
+  <p class="section-sub">依照備課流程排列，每一項都可以單獨使用。</p>
+  <div class="cards">
+    <a class="card" href="vocab.html">
+      <span class="no">01</span><span class="ico">🗂️</span>
+      <h3>生詞簡報製作提示詞生成器</h3>
+      <p>輸入生詞清單與學習者程度，產出完整的簡報製作提示詞（拼音、詞性、例句、搭配、課堂提問）。</p>
+      <span class="go">開始使用 →</span>
+    </a>
+    <a class="card" href="grammar.html">
+      <span class="no">02</span><span class="ico">🧩</span>
+      <h3>語法點簡報製作提示詞生成器</h3>
+      <p>選擇教學法與學生母語，產出含情境導入、結構公式、常見偏誤與練習的語法簡報提示詞。</p>
+      <span class="go">開始使用 →</span>
+    </a>
+    <a class="card" href="visual.html">
+      <span class="no">03</span><span class="ico">🎨</span>
+      <h3>生詞示意表徵圖／影片生成器</h3>
+      <p>為每個生詞產出圖像與短影片生成指令，風格統一、避免圖中出現錯字，適用各大生圖工具。</p>
+      <span class="go">開始使用 →</span>
+    </a>
+    <a class="card" href="compare.html">
+      <span class="no">04</span><span class="ico">📚</span>
+      <h3>教材比對資料庫</h3>
+      <p>建立自己的教材詞表，比對兩份教材的異同，並一鍵連結國教院 TBCL 分級查詢。</p>
+      <span class="go">開始使用 →</span>
+    </a>
+    <a class="card" href="infogap.html">
+      <span class="no">05</span><span class="ico">🔀</span>
+      <h3>Information Gap 工作單生成器</h3>
+      <p>輸入表格資料，自動產生互補的 A／B 兩份工作單與問答句型，可直接列印上課。</p>
+      <span class="go">開始使用 →</span>
+    </a>
+  </div>
+
+  <h2 class="section-title">自創教學輔助工具</h2>
+  <p class="section-sub">針對 L2 華語學習者的真實學習痛點所設計。</p>
+  <div class="cards" id="customCards"></div>
+
+  <h2 class="section-title">建議使用流程</h2>
+  <div class="how">
+    <div><b>1. 確認程度</b>到「教材比對資料庫」查詢生詞的 TBCL 等級，確認是否符合學生程度。</div>
+    <div><b>2. 產出簡報提示詞</b>用工具 01、02 產生提示詞，貼到 ChatGPT、Gemini 或 Gamma 製作簡報。</div>
+    <div><b>3. 補上圖像</b>用工具 03 產生統一風格的生詞圖，放進簡報。</div>
+    <div><b>4. 設計口語活動</b>用工具 05 做出 A／B 工作單，讓學生兩兩練習。</div>
+  </div>
+</main>
+
+<footer>華語備課百寶箱 · 多媒體與華語教學 期末專題 · 本站工具皆在瀏覽器中執行，不會上傳任何資料</footer>
+
+<script>
+/* 自創工具清單：url 留空 ("") 會顯示「即將上線」 */
+const CUSTOM_TOOLS = [
+  { no:"06", icon:"🔢", name:"量詞搭配練習單生成器", url:"measure.html",
+    pain:"學生什麼都說「個」，老師出題排版很花時間",
+    desc:"內建 20 多個常用量詞與名詞搭配，勾選後即產出填空、配對等練習與答案。" },
+  { no:"07", icon:"🧱", name:"句子重組練習生成器", url:"reorder.html",
+    pain:"華語語序和學生母語不同，拆詞出題太耗時",
+    desc:"貼上課文句子，一鍵產出可列印的重組學習單，或讓學生在手機上點選作答。" },
+  { no:"08", icon:"🔊", name:"生詞聽寫與聽辨練習器", url:"listen.html",
+    pain:"學生回家複習沒人唸，老師無法每課錄音",
+    desc:"用瀏覽器華語語音朗讀生詞，提供聽音選詞、聽寫、跟讀三種模式，可傳連結給學生。" }
+];
+
+const box = document.getElementById('customCards');
+CUSTOM_TOOLS.forEach(t=>{
+  const live = !!t.url;
+  const el = document.createElement(live?'a':'div');
+  el.className = 'card' + (live?'':' soon');
+  if(live){ el.href = t.url; if(/^https?:/.test(t.url)){ el.target='_blank'; el.rel='noopener'; } }
+  el.innerHTML = `<span class="no">${t.no}</span><span class="ico">${t.icon}</span>
+    <h3>${t.name}</h3>${t.pain?`<div class="pain">解決痛點：${t.pain}</div>`:''}
+    <p>${t.desc}</p><span class="go">${live?'開始使用 →':'即將上線'}</span>`;
+  box.appendChild(el);
+});
+</script>
+</body>
+</html>

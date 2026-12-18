@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Information Gap 工作單生成器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px}
+  .sheet h3{font-family:"Noto Serif TC",serif;margin:0 0 4px;font-size:20px}
+  .sheet .who{display:inline-block;background:var(--teal);color:#fff;border-radius:6px;padding:0 10px;margin-right:8px}
+  .sheet.b .who{background:var(--red)}
+  .sheet .inst{color:var(--muted);font-size:14px;margin:4px 0 12px}
+  .sheet td.blank{background:#fbfaf6;min-width:80px}
+  .sheet td.blank::after{content:"？";color:#c9c1b2}
+  .pat{margin-top:12px;font-size:14.5px;background:var(--paper);border-radius:8px;padding:10px 12px}
+  .namebox{float:right;font-size:13px;color:var(--muted)}
+  @media print{
+    .topbar,.pagehead,.panel.form,footer,.noprint,.toast{display:none!important}
+    body{background:#fff}.grid2{display:block}.panel{border:none;box-shadow:none;padding:0}
+    .sheet{border:1px solid #999;page-break-after:always;break-after:page}
+  }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">工具 05</span>
+    <h1>Information Gap（資訊差）工作單生成器</h1>
+    <p>輸入一張資料表，系統會把資訊隨機拆成互補的 A、B 兩份：A 有的資訊 B 沒有，B 有的 A 沒有。學生必須用目標句型互相詢問，才能把表格填滿。可直接列印上課。</p>
+  </div>
+
+  <div class="grid2">
+    <section class="panel form">
+      <h2><span class="num">1</span>設定活動內容</h2>
+      <label>情境範本</label>
+      <select id="tpl"></select>
+
+      <label>活動標題</label>
+      <input type="text" id="title">
+
+      <label>資料表 <small>（第一行是欄位名稱；欄位之間用「|」或 Tab 分隔）</small></label>
+      <textarea id="table" style="min-height:170px;font-family:monospace"></textarea>
+      <p class="hint">第一欄會當作「題目欄」，兩份工作單都看得到；其他格子會隨機分給 A 或 B。也可以直接從 Excel／Google 試算表複製貼上。</p>
+
+      <label>目標句型 <small>（一行一句，會印在工作單下方）</small></label>
+      <textarea id="pattern" style="min-height:80px"></textarea>
+
+      <div class="row">
+        <div>
+          <label>A 看得到的比例</label>
+          <select id="ratio"><option value="0.5" selected>一半一半</option><option value="0.4">A 少一點（40%）</option><option value="0.6">A 多一點（60%）</option></select>
+        </div>
+        <div>
+          <label>附加</label>
+          <div class="checks" style="margin-top:4px">
+            <label><input type="checkbox" id="key" checked>教師答案頁</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="gen">✨ 產生工作單</button>
+        <button class="ghost" id="shuffle">🔀 重新隨機分配</button>
+      </div>
+      <details style="margin-top:16px">
+        <summary style="cursor:pointer;font-weight:700;font-size:14px">想用 AI 幫你生出資料表？</summary>
+        <div class="out" id="aiPrompt" style="min-height:0;margin-top:8px"></div>
+        <button class="small ghost" style="margin-top:8px" onclick="copyText($('aiPrompt').textContent)">📋 複製這段提示詞</button>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2 class="noprint"><span class="num">2</span>工作單預覽</h2>
+      <div class="btns noprint" style="margin:0 0 14px"><button class="accent" onclick="window.print()">🖨 列印／存成 PDF</button></div>
+      <div id="sheets"><div class="out empty">選擇範本或輸入資料後，按「產生工作單」</div></div>
+    </section>
+  </div>
+</div>
+
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+
+<script src="common.js"></script>
+<script>
+const TPL=[
+  {name:'找房子（租屋資訊）',title:'我們一起找房子',
+   table:'房子|房租（一個月）|在哪裡|離捷運站|有沒有家具\n房子 1|12,000 塊|大安區|走路 5 分鐘|有\n房子 2|8,500 塊|中和|走路 15 分鐘|沒有\n房子 3|15,000 塊|信義區|走路 3 分鐘|有\n房子 4|9,800 塊|士林|騎車 10 分鐘|有',
+   pattern:'房子 1 的房租一個月多少錢？\n房子 2 在哪裡？\n房子 3 離捷運站遠不遠？\n房子 4 有沒有家具？'},
+  {name:'週末做什麼（人物活動）',title:'他們週末做什麼？',
+   table:'人|星期六上午|星期六晚上|星期日下午\n小美|去游泳|看電影|去夜市\n大衛|打籃球|跟朋友吃飯|在家休息\n美玲|去圖書館|上網|去爬山\n建明|打工|唱 KTV|去看奶奶',
+   pattern:'小美星期六上午做什麼？\n她星期日下午去哪裡？\n大衛星期六晚上跟誰吃飯？'},
+  {name:'點餐（菜單價格）',title:'夜市小吃多少錢？',
+   table:'小吃|價錢|在哪一攤|好吃嗎（幾顆星）\n蚵仔煎|80 塊|第 3 攤|★★★★\n珍珠奶茶|60 塊|第 7 攤|★★★★★\n臭豆腐|70 塊|第 12 攤|★★★\n雞排|90 塊|第 5 攤|★★★★\n芒果冰|120 塊|第 9 攤|★★★★★',
+   pattern:'一份蚵仔煎多少錢？\n珍珠奶茶在哪一攤？\n臭豆腐好吃嗎？'},
+  {name:'課表（時間）',title:'這學期的課表',
+   table:'課|星期幾|幾點|在哪間教室|老師\n中文課|星期一|上午 9:00|A201|王老師\n電腦課|星期二|下午 2:00|C105|李老師\n歷史課|星期三|上午 10:00|B310|陳老師\n音樂課|星期四|下午 3:30|D002|林老師',
+   pattern:'中文課是星期幾？\n電腦課幾點上課？\n歷史課在哪間教室？\n音樂課的老師是誰？'},
+  {name:'自訂（空白）',title:'',table:'',pattern:''}
+];
+TPL.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.name;$('tpl').appendChild(o);});
+function loadTpl(i){const t=TPL[i];$('title').value=t.title;$('table').value=t.table;$('pattern').value=t.pattern;updateAi();}
+$('tpl').onchange=e=>loadTpl(e.target.value);
+
+function parseTable(){
+  const rows=lines($('table').value).map(l=>l.split(/\t|\||｜/).map(s=>s.trim()));
+  if(rows.length<2)return null;
+  const n=rows[0].length;return rows.map(r=>{while(r.length<n)r.push('');return r.slice(0,n);});
+}
+let mask=null;
+function makeMask(rows){
+  const ratio=+$('ratio').value;
+  /* 每一列至少各有一格給 A 與 B，確保兩人都需要問也需要回答 */
+  return rows.slice(1).map(r=>{
+    const k=r.length-1;const cells=[...Array(k).keys()];
+    for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+    let nA=Math.round(k*ratio);if(k>=2)nA=Math.min(Math.max(nA,1),k-1);
+    const m=Array(k).fill('B');cells.slice(0,nA).forEach(c=>m[c]='A');return m;
+  });
+}
+function render(newMask){
+  const rows=parseTable();
+  if(!rows){toast('資料表至少需要「欄位名稱」和一列資料');return;}
+  if(rows[0].length<2){toast('資料表至少需要兩個欄位，請用「|」分隔');return;}
+  if(newMask||!mask||mask.length!==rows.length-1||mask[0].length!==rows[0].length-1)mask=makeMask(rows);
+  const title=$('title').value.trim()||'資訊差活動';
+  const pats=lines($('pattern').value);
+  const head=`<tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`;
+  const body=who=>rows.slice(1).map((r,i)=>`<tr><th>${esc(r[0])}</th>${r.slice(1).map((c,j)=>mask[i][j]===who||who==='KEY'?`<td>${esc(c)}</td>`:`<td class="blank"></td>`).join('')}</tr>`).join('');
+  const sheet=(who,cls)=>`<div class="sheet ${cls}">
+    <span class="namebox">姓名：＿＿＿＿＿＿　日期：＿＿＿＿</span>
+    <h3><span class="who">${who}</span>${esc(title)}</h3>
+    <p class="inst">你和你的同學各有一半的資訊。<b>不要給同學看你的紙！</b>用下面的句型問問題，把空白的地方填好。</p>
+    <table>${head}${body(who)}</table>
+    ${pats.length?`<div class="pat"><b>可以這樣問：</b><br>${pats.map(esc).join('<br>')}</div>`:''}
+  </div>`;
+  let html=sheet('A','a')+sheet('B','b');
+  if($('key').checked)html+=`<div class="sheet"><h3><span class="who" style="background:var(--gold)">教師</span>答案頁｜${esc(title)}</h3><p class="inst">完整資料。活動後可請學生兩兩核對答案，再請幾組上台用句型報告。</p><table>${head}${body('KEY')}</table></div>`;
+  $('sheets').innerHTML=html;
+}
+$('gen').onclick=()=>render(false);
+$('shuffle').onclick=()=>render(true);
+$('ratio').onchange=()=>render(true);
+
+function updateAi(){
+  const t=$('title').value.trim()||'（主題）';
+  $('aiPrompt').textContent=`請幫我設計一個華語課的 Information Gap 活動資料表，主題是「${t}」。\n- 學生程度：TBCL 第 2 級，使用臺灣正體字與臺灣常用詞\n- 表格 4–5 列、4–5 欄，第一欄是項目名稱\n- 每一格內容要短（2–8 個字），適合學生用問句詢問\n- 請用「|」分隔欄位、一列一行輸出，第一行是欄位名稱，不要加其他說明\n- 最後另外列出 3–4 個學生可以用來詢問的目標句型`;
+}
+$('title').oninput=updateAi;
+loadTpl(0);render(true);
+</script>
+</body>
+</html>

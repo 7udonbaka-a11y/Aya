@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生詞簡報製作提示詞生成器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">工具 01</span>
+    <h1>生詞簡報製作提示詞生成器</h1>
+    <p>貼上這一課的生詞，選擇學生程度與簡報工具，系統會產出一段完整的提示詞。把提示詞貼給 ChatGPT、Gemini、Claude 或 Gamma，就能得到結構一致、符合程度的生詞簡報。</p>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2><span class="num">1</span>輸入教學資訊</h2>
+
+      <label>生詞清單 <small>（一行一個；可在後面加拼音或英譯，例如：「搬家 bānjiā to move」）</small></label>
+      <textarea id="words" placeholder="搬家&#10;房租&#10;附近&#10;方便&#10;安靜"></textarea>
+
+      <div class="row">
+        <div>
+          <label>課名／主題</label>
+          <input type="text" id="topic" placeholder="例：我要搬家了">
+        </div>
+        <div>
+          <label>學習者程度（TBCL）</label>
+          <select id="level"></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>學習者母語／媒介語</label>
+          <select id="l1">
+            <option>英語</option><option>日語</option><option>韓語</option><option>越南語</option><option>印尼語</option><option>泰語</option><option>西班牙語</option><option>法語</option><option>不需要翻譯</option>
+          </select>
+        </div>
+        <div>
+          <label>學習者年齡層</label>
+          <select id="age"><option>成人</option><option>大學生</option><option>高中生</option><option>兒童</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>標音方式</label>
+          <select id="phon"><option>漢語拼音</option><option>注音符號</option><option>拼音＋注音</option></select>
+        </div>
+        <div>
+          <label>簡報工具</label>
+          <select id="tool"><option>通用（ChatGPT／Gemini／Claude）</option><option>Gamma</option><option>Canva Magic Design</option><option>Google 簡報（Gemini）</option></select>
+        </div>
+      </div>
+
+      <label>每個生詞要包含的內容</label>
+      <div class="checks">
+        <label><input type="checkbox" name="inc" value="詞性" checked>詞性</label>
+        <label><input type="checkbox" name="inc" value="母語翻譯" checked>母語翻譯</label>
+        <label><input type="checkbox" name="inc" value="例句（2 句，由易到難）" checked>例句</label>
+        <label><input type="checkbox" name="inc" value="常用搭配詞" checked>搭配詞</label>
+        <label><input type="checkbox" name="inc" value="易混淆詞辨析">易混淆詞</label>
+        <label><input type="checkbox" name="inc" value="圖片建議（描述適合的示意圖）" checked>圖片建議</label>
+        <label><input type="checkbox" name="inc" value="課堂提問（老師可以問學生的一個問題）" checked>課堂提問</label>
+        <label><input type="checkbox" name="inc" value="文化小提醒（與臺灣生活相關時）">文化小提醒</label>
+      </div>
+
+      <label>額外加入的頁面</label>
+      <div class="checks">
+        <label><input type="checkbox" name="extra" value="封面頁（課名與本課學習目標）" checked>封面</label>
+        <label><input type="checkbox" name="extra" value="生詞總覽頁（全部生詞＋標音一覽）" checked>總覽</label>
+        <label><input type="checkbox" name="extra" value="複習遊戲頁（看圖說詞或填空，3–5 題）" checked>複習遊戲</label>
+        <label><input type="checkbox" name="extra" value="小結頁（本課生詞歸類，如：地點／形容詞／動作）">小結</label>
+      </div>
+
+      <div class="btns">
+        <button id="gen">✨ 產生提示詞</button>
+        <button class="ghost" id="demo">載入範例</button>
+      </div>
+    </section>
+
+    <section class="panel sticky">
+      <h2><span class="num">2</span>產出的提示詞</h2>
+      <div class="out empty" id="out">在左邊輸入生詞後，按「產生提示詞」</div>
+      <div class="btns">
+        <button id="copy">📋 複製</button>
+        <button class="ghost" id="dl">⬇ 下載 .txt</button>
+      </div>
+      <div class="tip"><b>使用建議：</b>先讓 AI 產出簡報大綱，確認例句沒有超出學生程度後，再請它製作投影片。若有生詞的等級不確定，可以先到「<a href="compare.html">教材比對資料庫</a>」查詢 TBCL 等級。</div>
+    </section>
+  </div>
+</div>
+
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+
+<script src="common.js"></script>
+<script>
+fillLevels($('level'),1);
+
+$('demo').onclick=()=>{
+  $('words').value='搬家 bānjiā\n房租 fángzū\n附近 fùjìn\n方便 fāngbiàn\n安靜 ānjìng\n房東 fángdōng';
+  $('topic').value='我要搬家了';
+  $('level').selectedIndex=1;
+};
+
+$('gen').onclick=()=>{
+  const words=lines($('words').value);
+  if(!words.length){toast('請先輸入至少一個生詞');return;}
+  const topic=$('topic').value.trim()||'（未命名主題）';
+  const level=$('level').value, l1=$('l1').value, age=$('age').value, phon=$('phon').value, tool=$('tool').value;
+  const inc=checkedValues('inc'), extra=checkedValues('extra');
+  const trans = l1==='不需要翻譯' ? '不需要提供翻譯' : `翻譯使用${l1}`;
+
+  const toolNote = {
+    'Gamma':'請直接以 Gamma 可讀取的大綱格式輸出：每張投影片以「---」分隔，第一行為投影片標題。',
+    'Canva Magic Design':'請輸出精簡的投影片文字，每張投影片不超過 40 個字，方便貼進 Canva Magic Design。',
+    'Google 簡報（Gemini）':'請依投影片順序輸出，每張投影片標明「標題」與「內文」，方便在 Google 簡報中逐頁建立。'
+  }[tool] || '請先輸出完整的投影片大綱（每張投影片的標題與內容），我確認後再請你製作成簡報。';
+
+  let p='';
+  p+=`# 角色\n你是一位有經驗的華語文教師，熟悉「臺灣華語文能力基準（TBCL）」，擅長為非母語學習者設計清楚、有趣的生詞教學簡報。\n\n`;
+  p+=`# 任務\n請為以下生詞製作一份「生詞教學簡報」。\n\n`;
+  p+=`# 教學背景\n- 課名／主題：${topic}\n- 學習者程度：TBCL ${level}（${levelDesc(level)}）\n- 學習者：${age}，母語為${l1==='不需要翻譯'?'（不指定）':l1}\n- 標音方式：${phon}\n- 文字：一律使用臺灣正體字（繁體中文），用詞以臺灣華語為準\n\n`;
+  p+=`# 生詞清單（共 ${words.length} 個）\n${words.map((w,i)=>`${i+1}. ${w}`).join('\n')}\n\n`;
+  p+=`# 簡報結構\n`;
+  let n=1;
+  if(extra.includes('封面頁（課名與本課學習目標）')) p+=`${n++}. 封面頁（課名與本課學習目標）\n`;
+  if(extra.includes('生詞總覽頁（全部生詞＋標音一覽）')) p+=`${n++}. 生詞總覽頁（全部生詞＋標音一覽）\n`;
+  p+=`${n++}. 每個生詞一張投影片，內容包含：\n   - 生詞（大字）與${phon}\n${inc.map(x=>`   - ${x}`).join('\n')}\n`;
+  extra.filter(x=>!x.startsWith('封面')&&!x.startsWith('生詞總覽')).forEach(x=>{p+=`${n++}. ${x}\n`;});
+  p+=`\n# 撰寫規範\n`;
+  p+=`- 例句只能使用 TBCL ${level}以下的詞語與語法，避免出現學生沒學過的難詞；若不得不用，請在括號中標注。\n`;
+  p+=`- 例句要貼近${age}在臺灣的真實生活情境（例如租屋、便利商店、捷運、夜市），並盡量與「${topic}」主題相連。\n`;
+  p+=`- ${trans}，翻譯放在中文下方、字級較小。\n`;
+  p+=`- 每張投影片文字精簡，重點用粗體標示；不要把整段說明塞進同一頁。\n`;
+  if(age==='兒童') p+=`- 語氣活潑，多用圖片、動作與遊戲，避免抽象的文法術語。\n`;
+  p+=`- 標音請逐字確認正確（包括變調與輕聲），不確定時請標出來提醒我檢查。\n`;
+  p+=`\n# 輸出方式\n${toolNote}\n`;
+
+  setOut($('out'),p);
+};
+$('copy').onclick=()=>copyText(outText($('out')));
+$('dl').onclick=()=>downloadText('生詞簡報提示詞.txt',outText($('out')));
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生詞示意表徵圖／影片生成器｜華語備課百寶箱</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wcard{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fcfbf8}
+  .wcard h3{margin:0 0 8px;font-size:22px;font-family:"Noto Serif TC",serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .wcard h3 small{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--muted);font-weight:500}
+  .wcard .lbl{font-size:12px;font-weight:700;color:var(--teal);margin:8px 0 4px;display:flex;justify-content:space-between;align-items:center}
+  .wcard pre{white-space:pre-wrap;margin:0;font-family:inherit;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tabs button{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .tabs button.on{background:var(--teal);color:#fff}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap"><a class="brand" href="index.html">華語備課<span>百寶箱</span></a><nav><a href="index.html">← 回首頁</a></nav></div></div>
+
+<div class="wrap">
+  <div class="pagehead">
+    <span class="tag">工具 03</span>
+    <h1>生詞示意表徵圖／影片生成器</h1>
+    <p>為每個生詞產出「生圖指令」與「短影片指令」。所有圖片使用同一種畫風，並刻意避免圖中出現文字（AI 生圖常寫錯中文字）。把指令貼到 ChatGPT、Gemini、Midjourney、Canva 或影片生成工具即可。</p>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2><span class="num">1</span>輸入生詞與畫面</h2>
+      <label>生詞清單 <small>（格式：生詞 | 英文意思 | 想要的畫面（選填））</small></label>
+      <textarea id="words" style="min-height:150px" placeholder="搬家 | to move house | 一個年輕人搬著紙箱走進新公寓&#10;安靜 | quiet | &#10;排隊 | to line up | 捷運站月台上大家排隊等車"></textarea>
+      <p class="hint">沒有寫畫面的生詞，系統會依詞義自動產生描述。抽象詞（例如「方便」「希望」）建議自己寫一個具體情境，效果會好很多。</p>
+
+      <div class="row">
+        <div>
+          <label>畫風</label>
+          <select id="style">
+            <option value="flat vector illustration, clean shapes, soft pastel colors">扁平插畫（簡報最推薦）</option>
+            <option value="friendly cartoon style, bold outlines, bright colors">卡通風（適合兒童）</option>
+            <option value="Japanese anime-inspired illustration, soft lighting">日系動畫風</option>
+            <option value="soft watercolor illustration, warm tones">水彩風</option>
+            <option value="realistic photograph, natural light, shallow depth of field">寫實照片</option>
+            <option value="3D clay render, rounded shapes, studio lighting">3D 黏土風</option>
+            <option value="simple black line drawing on white background, minimal">簡筆線稿（可印成學習單）</option>
+          </select>
+        </div>
+        <div>
+          <label>圖片比例</label>
+          <select id="ratio"><option value="16:9">16:9（簡報）</option><option value="1:1">1:1（字卡）</option><option value="4:3">4:3</option><option value="9:16">9:16（手機直式）</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>場景設定</label>
+          <select id="place"><option value="in Taiwan">臺灣生活情境</option><option value="">不指定</option></select>
+        </div>
+        <div>
+          <label>人物設定</label>
+          <select id="people"><option value="diverse young adults">多元族群的年輕人</option><option value="children">兒童</option><option value="a university student">一位大學生</option><option value="a family">一家人</option></select>
+        </div>
+      </div>
+      <label>選項</label>
+      <div class="checks">
+        <label><input type="checkbox" id="notext" checked>圖中不出現任何文字</label>
+        <label><input type="checkbox" id="mj">加上 Midjourney 參數（--ar）</label>
+        <label><input type="checkbox" id="video" checked>同時產生影片指令</label>
+      </div>
+
+      <div class="btns">
+        <button id="gen">✨ 產生指令</button>
+        <button class="ghost" id="demo">載入範例</button>
+      </div>
+    </section>
+
+    <section class="panel sticky">
+      <h2><span class="num">2</span>產出的指令</h2>
+      <div class="tabs">
+        <button class="on" data-tab="cards">逐詞指令</button>
+        <button data-tab="meta">一次交給 AI</button>
+      </div>
+      <div id="cards"><div class="out empty">輸入生詞後，按「產生指令」</div></div>
+      <div id="meta" style="display:none">
+        <div class="out empty" id="metaOut">輸入生詞後，按「產生指令」</div>
+        <p class="hint">「一次交給 AI」適合貼給 ChatGPT 或 Gemini：它會依你的設定，自動為每個詞構思畫面並直接生圖。</p>
+      </div>
+      <div class="btns">
+        <button id="copyAll">📋 複製全部</button>
+        <button class="ghost" id="dl">⬇ 下載 .txt</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>華語備課百寶箱 · <a href="index.html">回首頁</a></footer>
+
+<script src="common.js"></script>
+<script>
+let tab='cards', allText='', metaText='';
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('cards').style.display=tab==='cards'?'':'none';
+  $('meta').style.display=tab==='meta'?'':'none';
+});
+
+$('demo').onclick=()=>{
+  $('words').value='搬家 | to move house | 一個年輕人抱著紙箱，走進一間空蕩蕩的新公寓\n房租 | rent | 房客把一個裝錢的信封交給房東\n安靜 | quiet | 圖書館裡大家安靜地看書\n排隊 | to line up | 捷運站月台上，大家整齊地排隊等車\n方便 | convenient | 半夜走進 24 小時便利商店買東西';
+};
+
+function parse(){
+  return lines($('words').value).map(l=>{
+    const [w,en,scene]=l.split(/[|｜]/).map(s=>(s||'').trim());
+    return {w,en,scene};
+  }).filter(x=>x.w);
+}
+
+$('gen').onclick=()=>{
+  const items=parse();
+  if(!items.length){toast('請先輸入至少一個生詞');return;}
+  const style=$('style').value, ratio=$('ratio').value, place=$('place').value, people=$('people').value;
+  const notext=$('notext').checked, mj=$('mj').checked, video=$('video').checked;
+  const neg = notext ? 'No text, no letters, no Chinese characters, no captions, no signs with writing anywhere in the image.' : '';
+
+  const box=$('cards'); box.innerHTML=''; allText='';
+  items.forEach((it,i)=>{
+    const meaning = it.en ? `the meaning "${it.en}"` : `the meaning of the Chinese word "${it.w}"`;
+    const sceneLine = it.scene
+      ? `Scene: ${it.scene}（請依此中文描述作畫）.`
+      : `Scene: a single clear, everyday situation ${place} that instantly shows ${meaning}, featuring ${people}.`;
+    let img = `An educational illustration for a Chinese vocabulary lesson, showing ${meaning}. ${sceneLine} ${place?`Setting ${place}.`:''} Style: ${style}. One main subject, centered composition, plain uncluttered background, easy to understand at a glance. Aspect ratio ${ratio}. ${neg}`.replace(/\s+/g,' ').trim();
+    if(mj) img += ` --ar ${ratio}${notext?' --no text, letters, words':''}`;
+    let vid = `A 5-second short video clip for a Chinese vocabulary lesson that demonstrates ${meaning}. ${it.scene?`Action: ${it.scene}（請依此中文描述製作）.`:`Show ${people} ${place} doing a simple action that makes the meaning obvious.`} Style: ${style}. Smooth, slow camera movement, one simple action from start to finish, no dialogue, no subtitles. ${neg}`.replace(/\s+/g,' ').trim();
+
+    const c=document.createElement('div');c.className='wcard';
+    c.innerHTML=`<h3>${esc(it.w)} <small>${esc(it.en||'')}</small></h3>
+      <div class="lbl">🖼 生圖指令 <button class="small ghost" data-c="img">複製</button></div><pre>${esc(img)}</pre>
+      ${video?`<div class="lbl">🎬 影片指令 <button class="small ghost" data-c="vid">複製</button></div><pre>${esc(vid)}</pre>`:''}`;
+    c.querySelector('[data-c=img]').onclick=()=>copyText(img);
+    if(video) c.querySelector('[data-c=vid]').onclick=()=>copyText(vid);
+    box.appendChild(c);
+    allText+=`【${i+1}】${it.w}${it.en?`（${it.en}）`:''}\n[圖] ${img}\n${video?`[影片] ${vid}\n`:''}\n`;
+  });
+
+  const styleName=$('style').selectedOptions[0].textContent;
+  metaText = `請幫我為華語課製作生詞示意圖。\n\n`+
+    `# 規則\n- 每個生詞一張圖，共 ${items.length} 張，所有圖使用相同畫風：${styleName}（${style}）。\n`+
+    `- 圖片比例 ${ratio}；畫面要讓學生「一眼就看懂詞義」，只放一個主要情境。\n`+
+    `${place?'- 場景設定在臺灣的日常生活（例如捷運、便利商店、夜市、公寓）。\n':''}`+
+    `- 人物：${$('people').selectedOptions[0].textContent}。\n`+
+    `${notext?'- 圖中絕對不要出現任何文字、中文字、招牌字或字幕（AI 常會寫錯字）。\n':''}`+
+    `- 抽象詞請用具體的生活情境表現。\n\n`+
+    `# 生詞\n${items.map((it,i)=>`${i+1}. ${it.w}${it.en?`（${it.en}）`:''}${it.scene?`：畫面＝${it.scene}`:''}`).join('\n')}\n\n`+
+    `# 做法\n請先列出每個生詞你打算畫的畫面（一句話），我確認後再一張一張生成。`;
+  setOut($('metaOut'),metaText);
+};
+
+$('copyAll').onclick=()=>copyText(tab==='cards'?allText:metaText);
+$('dl').onclick=()=>downloadText('生詞示意圖指令.txt',tab==='cards'?allText:metaText);
+</script>
+</body>
+</html>
